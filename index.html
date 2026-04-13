@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velux Stats — Garrido Fontal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #e8c547;
+    --accent2: #4a9eff;
+    --success: #4ade80;
+    --danger: #f87171;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  header .title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  header .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: auto;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    gap: 0;
+  }
+  .tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: var(--font);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { display: none; padding: 24px; }
+  .panel.active { display: block; }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 600px;
+  }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+  }
+  .field select, .field input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 14px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field select:focus, .field input:focus {
+    border-color: var(--accent);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    border: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    color: #0f0f0f;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .toast {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    max-width: 600px;
+  }
+  .toast.ok { background: #1a2e1a; color: var(--success); border: 1px solid #2d4a2d; display: block; }
+  .toast.err { background: #2e1a1a; color: var(--danger); border: 1px solid #4a2d2d; display: block; }
+  .toast.loading { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); display: block; }
+  .divider { height: 1px; background: var(--border); margin: 28px 0; max-width: 600px; }
+  .filter-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .filter-row select, .filter-row input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 13px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+  .filter-row select:focus { border-color: var(--accent); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .stat-card .stat-value {
+    font-size: 26px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .breakdown-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .breakdown-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .breakdown-table tr:last-child td { border-bottom: none; }
+  .breakdown-table tr:hover td { background: var(--surface2); }
+  .bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .badge-inst { background: #1a2533; color: var(--accent2); }
+  .badge-mant { background: #1a2e1a; color: var(--success); }
+  .badge-otro { background: #2a1f10; color: #f5a623; }
+  .config-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    max-width: 600px;
+  }
+  .config-box p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+  .config-box code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--accent);
+  }
+  .config-box .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .config-box .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: #2a2200;
+    border: 1px solid #4a3a00;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .config-box .step-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .config-box .step-text strong { color: var(--text); font-weight: 500; }
+  .url-input-wrap { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+  .url-input-wrap input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+  }
+  .url-input-wrap input:focus { border-color: var(--accent); }
+  #monthly-chart {
+    margin-top: 4px;
+  }
+  .month-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .month-label { width: 32px; color: var(--muted); text-align: right; flex-shrink: 0; }
+  .month-bar-outer { flex: 1; height: 18px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .month-bar-inner { height: 100%; background: var(--accent); border-radius: 3px; display: flex; align-items: center; padding-left: 6px; }
+  .month-bar-label { font-size: 10px; color: #0f0f0f; font-weight: 500; white-space: nowrap; }
+  .month-count { width: 50px; color: var(--muted); text-align: right; flex-shrink: 0; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  .tag-tipo {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  @media (max-width: 500px) {
+    header { padding: 12px 16px; }
+    .tabs { padding: 0 8px; overflow-x: auto; }
+    .tab { padding: 10px 14px; white-space: nowrap; }
+    .panel { padding: 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Garrido Fontal SLU</div>
+    <div class="title">Contador Velux</div>
+  </div>
+  <div class="dot" id="status-dot" title="Sin configurar"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('registro')">Registro</button>
+  <button class="tab" onclick="showTab('stats')">Estadísticas</button>
+  <button class="tab" onclick="showTab('config')">Configuración</button>
+</div>
+
+<!-- PANEL: REGISTRO -->
+<div id="panel-registro" class="panel active">
+  <div class="section-title">Nuevo registro</div>
+  <div class="form-grid">
+    <div class="field" style="grid-column: 1 / -1;">
+      <label>Tipo de trabajo</label>
+      <select id="tipo">
+        <option value="">— Selecciona tipo —</option>
+        <optgroup label="Instalaciones">
+          <option value="Instalación ventana">Instalación ventana</option>
+          <option value="Instalación persiana">Instalación persiana</option>
+          <option value="Instalación cortina">Instalación cortina</option>
+          <option value="Instalación otros productos">Instalación otros productos</option>
+        </optgroup>
+        <optgroup label="Mantenimientos">
+          <option value="Mantenimiento ventana">Mantenimiento ventana</option>
+          <option value="Mantenimiento persiana">Mantenimiento persiana</option>
+          <option value="Otros mantenimientos">Otros mantenimientos</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field">
+      <label>Cantidad</label>
+      <input type="number" id="cantidad" min="1" value="1" placeholder="1">
+    </div>
+    <div class="field">
+      <label>Precio total (€)</label>
+      <input type="number" id="precio" min="0" step="0.01" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <input type="text" id="notas" placeholder="Ej: Lugo centro, modelo GGL...">
+    </div>
+  </div>
+  <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+    <button class="btn btn-primary" onclick="guardarRegistro()">Guardar registro</button>
+    <button class="btn btn-ghost" onclick="limpiarForm()">Limpiar</button>
+  </div>
+  <div class="toast" id="toast-registro"></div>
+</div>
+
+<!-- PANEL: ESTADÍSTICAS -->
+<div id="panel-stats" class="panel">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+    <div class="section-title" style="margin-bottom: 0;">Resumen</div>
+    <div class="filter-row" style="margin-bottom: 0;">
+      <select id="filtro-periodo" onchange="cargarStats()">
+        <option value="mes">Este mes</option>
+        <option value="trimestre">Este trimestre</option>
+        <option value="anio">Este año</option>
+        <option value="todo">Todo</option>
+      </select>
+      <select id="filtro-tipo" onchange="cargarStats()">
+        <option value="">Todos los tipos</option>
+        <option value="Instalación ventana">Instalación ventana</option>
+        <option value="Instalación persiana">Instalación persiana</option>
+        <option value="Instalación cortina">Instalación cortina</option>
+        <option value="Instalación otros productos">Instalación otros productos</option>
+        <option value="Mantenimiento ventana">Mantenimiento ventana</option>
+        <option value="Mantenimiento persiana">Mantenimiento persiana</option>
+        <option value="Otros mantenimientos">Otros mantenimientos</option>
+      </select>
+      <button class="btn btn-ghost" onclick="cargarStats()" style="padding: 8px 14px; font-size: 12px;">↺ Actualizar</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" id="stats-cards">
+    <div class="stat-card"><div class="stat-label">Trabajos</div><div class="stat-value" id="sc-trabajos">—</div></div>
+    <div class="stat-card"><div class="stat-label">Unidades</div><div class="stat-value" id="sc-unidades">—</div></div>
+    <div class="stat-card"><div class="stat-label">Facturado</div><div class="stat-value" id="sc-facturado">—</div><div class="stat-sub">€ total</div></div>
+    <div class="stat-card"><div class="stat-label">Ticket medio</div><div class="stat-value" id="sc-ticket">—</div><div class="stat-sub">€ por trabajo</div></div>
+  </div>
+
+  <div class="section-title">Por tipo de trabajo</div>
+  <div style="overflow-x: auto; margin-bottom: 28px;">
+    <table class="breakdown-table" id="breakdown-table">
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Trabajos</th>
+          <th>Unidades</th>
+          <th>Total €</th>
+          <th style="min-width: 140px;">% ingresos</th>
+        </tr>
+      </thead>
+      <tbody id="breakdown-body">
+        <tr><td colspan="5"><div class="empty-state">Carga los datos primero</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Actividad mensual</div>
+  <div id="monthly-chart"></div>
+  <div class="toast" id="toast-stats"></div>
+</div>
+
+<!-- PANEL: CONFIGURACIÓN -->
+<div id="panel-config" class="panel">
+  <div class="section-title">Conexión con Google Sheets</div>
+  <div class="config-box">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Crea un Google Sheet nuevo.</strong> En la primera fila pon estas cabeceras exactas (una por columna):<br>
+        <code>Fecha</code> · <code>Tipo</code> · <code>Cantidad</code> · <code>Precio</code> · <code>Notas</code>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Abre el editor de Apps Script.</strong> En el Sheet: menú <code>Extensiones → Apps Script</code>. Borra el contenido y pega el código que hay más abajo.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Despliega como aplicación web.</strong> Botón <code>Implementar → Nueva implementación → Aplicación web</code>. En "Ejecutar como": <strong>Yo</strong>. En "Quién tiene acceso": <strong>Cualquier persona</strong>. Copia la URL que te da.
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">
+        <strong>Pega la URL aquí abajo</strong> y guarda.
+      </div>
+    </div>
+    <div class="url-input-wrap">
+      <input type="text" id="script-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-primary" onclick="guardarUrl()">Guardar URL</button>
+    </div>
+    <div class="toast" id="toast-config"></div>
+
+    <div style="margin-top: 24px;">
+      <div class="section-title">Código para Apps Script</div>
+      <pre style="background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; font-family: var(--mono); font-size: 11px; color: #aaa; overflow-x: auto; line-height: 1.7; white-space: pre-wrap; word-break: break-all;">const SHEET_NAME = 'Hoja 1';
+
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+  const action = e.parameter.action || (e.postData ? JSON.parse(e.postData.contents).action : null);
+
+  try {
+    if (action === 'add') {
+      const d = e.postData ? JSON.parse(e.postData.contents) : e.parameter;
+      sheet.appendRow([d.fecha, d.tipo, Number(d.cantidad), Number(d.precio), d.notas || '']);
+      return ok({ added: true });
+    }
+    if (action === 'get') {
+      const data = sheet.getDataRange().getValues();
+      const headers = data[0];
+      const rows = data.slice(1).map(r => ({
+        fecha: r[0], tipo: r[1], cantidad: r[2], precio: r[3], notas: r[4]
+      }));
+      return ok({ rows });
+    }
+    return ok({ error: 'Acción desconocida' });
+  } catch(err) {
+    return ok({ error: err.toString() });
+  }
+}
+
+function ok(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gf_velux_url';
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'stats') cargarStats();
+  if (name === 'config') {
+    const url = localStorage.getItem(STORAGE_KEY) || '';
+    document.getElementById('script-url').value = url;
+  }
+}
+
+function getUrl() { return localStorage.getItem(STORAGE_KEY); }
+
+function setDot(ok) {
+  const d = document.getElementById('status-dot');
+  d.style.background = ok ? '#4ade80' : '#f87171';
+  d.title = ok ? 'Conectado' : 'Sin configurar';
+}
+
+function showToast(id, msg, type) {
+  const t = document.getElementById(id);
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  if (type === 'ok') setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function limpiarForm() {
+  document.getElementById('tipo').value = '';
+  document.getElementById('cantidad').value = 1;
+  document.getElementById('precio').value = '';
+  document.getElementById('notas').value = '';
+  document.getElementById('fecha').value = hoyISO();
+}
+
+function hoyISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+window.onload = () => {
+  document.getElementById('fecha').value = hoyISO();
+  setDot(!!getUrl());
+};
+
+function guardarUrl() {
+  const url = document.getElementById('script-url').value.trim();
+  if (!url.startsWith('https://script.google.com')) {
+    showToast('toast-config', 'La URL no parece válida. Debe empezar por https://script.google.com', 'err');
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, url);
+  setDot(true);
+  showToast('toast-config', 'URL guardada correctamente.', 'ok');
+}
+
+async function guardarRegistro() {
+  const url = getUrl();
+  if (!url) {
+    showToast('toast-registro', 'Primero configura la URL de Google Sheets en la pestaña Configuración.', 'err');
+    return;
+  }
+  const tipo = document.getElementById('tipo').value;
+  const cantidad = parseInt(document.getElementById('cantidad').value);
+  const precio = parseFloat(document.getElementById('precio').value);
+  const fecha = document.getElementById('fecha').value;
+  const notas = document.getElementById('notas').value.trim();
+
+  if (!tipo) { showToast('toast-registro', 'Selecciona el tipo de trabajo.', 'err'); return; }
+  if (!cantidad || cantidad < 1) { showToast('toast-registro', 'La cantidad debe ser al menos 1.', 'err'); return; }
+  if (isNaN(precio) || precio < 0) { showToast('toast-registro', 'Introduce un precio válido.', 'err'); return; }
+  if (!fecha) { showToast('toast-registro', 'Selecciona la fecha.', 'err'); return; }
+
+  showToast('toast-registro', 'Guardando...', 'loading');
+  document.querySelector('.btn-primary').disabled = true;
+
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'add', fecha, tipo, cantidad, precio, notas }),
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    showToast('toast-registro', '✓ Registro guardado correctamente.', 'ok');
+    limpiarForm();
+  } catch(e) {
+    showToast('toast-registro', 'Error al guardar: ' + e.message, 'err');
+  } finally {
+    document.querySelector('.btn-primary').disabled = false;
+  }
+}
+
+function parseFecha(f) {
+  if (!f) return null;
+  if (typeof f === 'string') return new Date(f);
+  if (f instanceof Date) return f;
+  return new Date(f);
+}
+
+function enPeriodo(fecha, periodo) {
+  const d = parseFecha(fecha);
+  if (!d || isNaN(d)) return false;
+  const now = new Date();
+  if (periodo === 'mes') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  if (periodo === 'trimestre') {
+    const t = Math.floor(now.getMonth() / 3);
+    return d.getFullYear() === now.getFullYear() && Math.floor(d.getMonth() / 3) === t;
+  }
+  if (periodo === 'anio') return d.getFullYear() === now.getFullYear();
+  return true;
+}
+
+async function cargarStats() {
+  const url = getUrl();
+  if (!url) {
+    showToast('toast-stats', 'Configura la URL de Google Sheets primero.', 'err');
+    return;
+  }
+  showToast('toast-stats', 'Cargando datos...', 'loading');
+  try {
+    const resp = await fetch(url + '?action=get');
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    document.getElementById('toast-stats').className = 'toast';
+    renderStats(data.rows);
+  } catch(e) {
+    showToast('toast-stats', 'Error al cargar: ' + e.message, 'err');
+  }
+}
+
+function renderStats(allRows) {
+  const periodo = document.getElementById('filtro-periodo').value;
+  const tipoFiltro = document.getElementById('filtro-tipo').value;
+
+  let rows = allRows.filter(r => enPeriodo(r.fecha, periodo));
+  if (tipoFiltro) rows = rows.filter(r => r.tipo === tipoFiltro);
+
+  const totalTrabajos = rows.length;
+  const totalUnidades = rows.reduce((s, r) => s + Number(r.cantidad || 0), 0);
+  const totalFacturado = rows.reduce((s, r) => s + Number(r.precio || 0), 0);
+  const ticket = totalTrabajos > 0 ? totalFacturado / totalTrabajos : 0;
+
+  document.getElementById('sc-trabajos').textContent = totalTrabajos;
+  document.getElementById('sc-unidades').textContent = totalUnidades;
+  document.getElementById('sc-facturado').textContent = totalFacturado.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  document.getElementById('sc-ticket').textContent = Math.round(ticket).toLocaleString('es-ES');
+
+  const tipos = {};
+  rows.forEach(r => {
+    if (!tipos[r.tipo]) tipos[r.tipo] = { trabajos: 0, unidades: 0, total: 0 };
+    tipos[r.tipo].trabajos++;
+    tipos[r.tipo].unidades += Number(r.cantidad || 0);
+    tipos[r.tipo].total += Number(r.precio || 0);
+  });
+
+  const sorted = Object.entries(tipos).sort((a, b) => b[1].total - a[1].total);
+  const maxTotal = sorted.length ? sorted[0][1].total : 1;
+  const body = document.getElementById('breakdown-body');
+
+  if (sorted.length === 0) {
+    body.innerHTML = '<tr><td colspan="5"><div class="empty-state">Sin datos para el período seleccionado</div></td></tr>';
+  } else {
+    body.innerHTML = sorted.map(([tipo, v]) => {
+      const pct = totalFacturado > 0 ? (v.total / totalFacturado * 100) : 0;
+      const barW = maxTotal > 0 ? (v.total / maxTotal * 100) : 0;
+      const cat = tipo.startsWith('Instalación') ? 'inst' : tipo.startsWith('Mantenimiento') ? 'mant' : 'otro';
+      return `<tr>
+        <td><span class="badge badge-${cat}">${tipo}</span></td>
+        <td style="font-family: var(--mono);">${v.trabajos}</td>
+        <td style="font-family: var(--mono);">${v.unidades}</td>
+        <td style="font-family: var(--mono); color: var(--accent);">${v.total.toLocaleString('es-ES', {minimumFractionDigits: 0, maximumFractionDigits: 0})} €</td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-bg"><div class="bar-fill" style="width: ${barW.toFixed(1)}%"></div></div>
+            <span style="font-family: var(--mono); font-size: 12px; color: var(--muted); width: 36px; text-align: right;">${pct.toFixed(0)}%</span>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderMonthlyChart(allRows.filter(r => enPeriodo(r.fecha, 'anio')));
+}
+
+function renderMonthlyChart(rows) {
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const data = Array(12).fill(0).map(() => ({ trabajos: 0, total: 0 }));
+  rows.forEach(r => {
+    const d = parseFecha(r.fecha);
+    if (d && !isNaN(d)) {
+      const m = d.getMonth();
+      data[m].trabajos++;
+      data[m].total += Number(r.precio || 0);
+    }
+  });
+  const maxTotal = Math.max(...data.map(d => d.total), 1);
+  const chart = document.getElementById('monthly-chart');
+  chart.innerHTML = data.map((d, i) => {
+    const w = (d.total / maxTotal * 100).toFixed(1);
+    const label = d.total > 0 ? `${d.total.toLocaleString('es-ES', {maximumFractionDigits:0})} €` : '';
+    return `<div class="month-bar-row">
+      <div class="month-label">${meses[i]}</div>
+      <div class="month-bar-outer">
+        <div class="month-bar-inner" style="width: ${w}%">
+          <span class="month-bar-label">${label}</span>
+        </div>
+      </div>
+      <div class="month-count">${d.trabajos > 0 ? d.trabajos + ' trab.' : ''}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
