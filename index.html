@@ -637,11 +637,8 @@ async function guardarRegistro() {
   document.querySelector('.btn-primary').disabled = true;
 
   try {
-    const resp = await fetch(url, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'add', fecha, tipo, cantidad, precio, notas }),
-      headers: { 'Content-Type': 'application/json' }
-    });
+    const params = new URLSearchParams({ action: 'add', fecha, tipo, cantidad, precio, notas: notas || '' });
+    const resp = await fetch(url + '?' + params);
     const data = await resp.json();
     if (data.error) throw new Error(data.error);
     showToast('toast-registro', '✓ Registro guardado correctamente.', 'ok');
@@ -681,7 +678,8 @@ async function cargarStats() {
   }
   showToast('toast-stats', 'Cargando datos...', 'loading');
   try {
-    const resp = await fetch(url + '?action=get');
+    const params = new URLSearchParams({ action: 'get' });
+    const resp = await fetch(url + '?' + params);
     const data = await resp.json();
     if (data.error) throw new Error(data.error);
     document.getElementById('toast-stats').className = 'toast';
